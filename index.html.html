@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Footprint Layers — A Footprint Calculator for Real Life</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14213D;
+    --paper:#EDEFE7;
+    --ink:#1B2420;
+    --atmosphere:#4A7C9E;
+    --biosphere:#5B8C5A;
+    --hydrosphere:#1F7A80;
+    --mantle:#C97D2C;
+    --crust:#7A5C3E;
+    --core:#A63D2F;
+    --line: rgba(20,33,61,0.14);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    background-image:
+      repeating-radial-gradient(circle at 20% 10%, rgba(20,33,61,0.035) 0, rgba(20,33,61,0.035) 1px, transparent 1px, transparent 34px),
+      repeating-radial-gradient(circle at 80% 80%, rgba(20,33,61,0.035) 0, rgba(20,33,61,0.035) 1px, transparent 1px, transparent 46px);
+    min-height:100vh;
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:28px 20px 80px;}
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--navy);
+    opacity:0.65;
+    margin:0 0 10px;
+  }
+  h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(28px, 5.5vw, 42px);
+    line-height:1.05;
+    margin:0 0 12px;
+    color:var(--navy);
+    letter-spacing:-0.01em;
+  }
+  .sub{font-size:15.5px; line-height:1.5; color:#33405c; max-width:58ch; margin:0 0 8px;}
+  .locality{
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.04em;
+    color:var(--navy); background:rgba(20,33,61,0.07); border-radius:20px;
+    padding:6px 12px 6px 10px; margin:8px 0 22px;
+  }
+
+  .gauge-row{display:flex; align-items:center; gap:22px; margin:10px 0 8px;}
+  .foot-svg{flex-shrink:0; filter:drop-shadow(0 6px 14px rgba(20,33,61,0.15));}
+  .contour{
+    flex:1; height:2px; background:
+      repeating-linear-gradient(90deg, var(--navy) 0 6px, transparent 6px 12px);
+    opacity:0.35;
+  }
+
+  .progress-bar{display:flex; gap:5px; margin:6px 0 30px;}
+  .progress-seg{height:6px; flex:1; border-radius:3px; background:rgba(20,33,61,0.12); transition:background 0.3s;}
+  .progress-seg.done{background:var(--seg-color, var(--navy));}
+  .progress-seg.current{background:var(--navy); opacity:0.55;}
+
+  .step-label{font-family:'JetBrains Mono', monospace; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:#5a6a86; margin-bottom:4px;}
+
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:28px 26px 24px; margin-bottom:18px; box-shadow:0 1px 0 rgba(20,33,61,0.03);
+    position:relative; overflow:hidden;
+  }
+  .cat-head{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
+  .layer-chip{
+    width:38px; height:38px; border-radius:10px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+  }
+  .cat-title{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:21px; color:var(--navy);}
+  .cat-desc{font-size:13.5px; color:#5a6a86; margin:0 0 14px; padding-left:50px;}
+
+  .fact-box{
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--fact-bg, rgba(20,33,61,0.05)); border-radius:10px;
+    padding:12px 14px; margin:0 0 22px; font-size:12.5px; line-height:1.55; color:#33405c;
+  }
+  .fact-box .fact-icon{font-size:15px; line-height:1.4; flex-shrink:0;}
+  .fact-box strong{color:var(--ink);}
+
+  .question{margin-bottom:22px;}
+  .question:last-child{margin-bottom:6px;}
+  .q-text{font-size:15px; font-weight:500; margin-bottom:10px; color:var(--ink);}
+  .options{display:flex; flex-direction:column; gap:8px;}
+  .opt{
+    display:flex; align-items:center; gap:10px;
+    padding:11px 14px; border:1.5px solid var(--line); border-radius:9px;
+    cursor:pointer; font-size:14px; transition:border-color 0.15s, background 0.15s;
+  }
+  .opt:hover{border-color:#a7b3c9;}
+  .opt.selected{border-color:var(--navy); background:rgba(20,33,61,0.045); font-weight:500;}
+  .opt input{accent-color:var(--navy); width:16px; height:16px; flex-shrink:0;}
+
+  .nav-row{display:flex; justify-content:space-between; align-items:center; margin-top:8px;}
+  button{font-family:'Inter',sans-serif; font-weight:600; font-size:14px; border:none; border-radius:9px; padding:12px 22px; cursor:pointer; transition:transform 0.1s, opacity 0.15s;}
+  button:active{transform:scale(0.97);}
+  .btn-primary{background:var(--navy); color:#fff;}
+  .btn-primary:disabled{opacity:0.35; cursor:not-allowed;}
+  .btn-ghost{background:transparent; color:var(--navy); padding:12px 8px;}
+  .btn-ghost:disabled{opacity:0.25; cursor:not-allowed;}
+
+  #results{display:none;}
+  .earths-hero{
+    display:flex; align-items:center; gap:26px; margin:18px 0 22px;
+    background:var(--navy); border-radius:16px; padding:28px 26px; color:#fff;
+  }
+  .earths-num{font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:52px; line-height:1;}
+  .earths-label{font-family:'JetBrains Mono',monospace; font-size:11.5px; letter-spacing:0.1em; text-transform:uppercase; opacity:0.7; margin-top:6px;}
+  .earths-copy{font-size:14px; line-height:1.55; opacity:0.92;}
+
+  .planets-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 30px;}
+  .planet{
+    width:38px; height:38px; border-radius:50%; flex-shrink:0;
+    background: radial-gradient(circle at 32% 28%, #7fb8d9, #1F7A80 55%, #14213D 100%);
+    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.25);
+  }
+  .planet.partial{ background: conic-gradient(#1F7A80 var(--fill,0%), rgba(20,33,61,0.14) var(--fill,0%)); }
+  .planet.partial::after{
+    content:''; display:block; width:100%; height:100%; border-radius:50%;
+  }
+  .planets-caption{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#5a6a86; margin-left:2px;}
+
+  .section-title{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:19px; color:var(--navy); margin:0 0 4px;}
+  .section-sub{font-size:13.5px; color:#5a6a86; margin:0 0 16px; line-height:1.55;}
+
+  .overshoot-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px 24px 26px; margin-bottom:30px;}
+  .timeline{position:relative; height:165px; margin:14px 2px 6px;}
+  .timeline-track{position:absolute; top:83px; left:0; right:0; height:6px; background:rgba(20,33,61,0.1); border-radius:3px;}
+  .t-el{position:absolute; transform:translateX(-50%); white-space:nowrap;}
+  .t-dot{width:14px; height:14px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px var(--pin-color); background:var(--pin-color);}
+  .t-label{font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--pin-color); font-weight:700; text-align:center;}
+  .t-date{font-size:10px; color:#5a6a86; text-align:center; line-height:1.45;}
+  .t-line{width:1.5px; background:var(--pin-color); opacity:0.4;}
+  .timeline-months{display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10px; color:#8a96ac; margin-top:2px;}
+
+  .tip{display:flex; gap:12px; padding:14px 16px; background:#fff; border:1px solid var(--line); border-radius:11px; margin-bottom:10px; font-size:14px; line-height:1.5;}
+  .tip .dot{width:9px; height:9px; border-radius:50%; margin-top:5px; flex-shrink:0;}
+
+  .layer-bars{margin:0 0 30px;}
+  .layer-row{display:flex; align-items:center; gap:14px; margin-bottom:11px;}
+  .layer-name{width:140px; font-size:13px; font-weight:500; flex-shrink:0; display:flex; align-items:center; gap:8px;}
+  .dot{width:9px; height:9px; border-radius:50%; flex-shrink:0;}
+  .bar-track{flex:1; height:14px; background:rgba(20,33,61,0.08); border-radius:7px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:7px; transition:width 0.6s ease;}
+  .bar-pct{width:38px; text-align:right; font-family:'JetBrains Mono',monospace; font-size:12px; color:#5a6a86;}
+
+  .export-box{margin-top:26px;}
+  textarea{width:100%; min-height:170px; font-family:'JetBrains Mono',monospace; font-size:12.5px; padding:14px; border-radius:10px; border:1px solid var(--line); background:#fff; color:var(--ink); resize:vertical; line-height:1.6;}
+  .actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
+  .btn-secondary{background:transparent; border:1.5px solid var(--navy); color:var(--navy);}
+
+  .note{font-size:12px; color:#5a6a86; line-height:1.6; margin-top:34px; padding-top:18px; border-top:1px solid var(--line);}
+
+  @media (max-width:520px){
+    .gauge-row{gap:14px;}
+    .earths-hero{flex-direction:column; align-items:flex-start; gap:14px;}
+    .layer-name{width:108px; font-size:12px;}
+    .cat-desc{padding-left:0; margin-top:8px;}
+    .fact-box{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">EARTH &amp; SPACE SCIENCE · UNIT 1 · HUMAN IMPACT</div>
+  <h1>Footprint, Layer by Layer</h1>
+  <p class="sub">Every choice you make — from how you get to school to how much you scroll — leaves a mark. This tool measures six layers of your everyday impact, from the atmosphere down to the core.</p>
+  <div class="locality">📍 Built for students in the St. Louis, MO area</div>
+
+  <div class="gauge-row">
+    <svg class="foot-svg" id="headerFoot" width="54" height="80" viewBox="0 0 54 80" xmlns="http://www.w3.org/2000/svg">
+      <defs><clipPath id="footClip0"><path d="M27 2C18 2 13 12 13 22c0 7 3 10 3 17 0 9-8 12-8 24 0 9 8 15 19 15s19-6 19-15c0-12-8-15-8-24 0-7 3-10 3-17 0-10-5-20-14-20z"/></clipPath></defs>
+      <path d="M27 2C18 2 13 12 13 22c0 7 3 10 3 17 0 9-8 12-8 24 0 9 8 15 19 15s19-6 19-15c0-12-8-15-8-24 0-7 3-10 3-17 0-10-5-20-14-20z" fill="rgba(20,33,61,0.08)"/>
+      <rect id="headerFill0" x="0" y="80" width="54" height="0" fill="var(--navy)" clip-path="url(#footClip0)"/>
+    </svg>
+    <div class="contour"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="step-label" id="stepLabel">Layer 1 of 6</div>
+    <div class="progress-bar" id="progressBar"></div>
+    <div id="cardHost"></div>
+    <div class="nav-row">
+      <button class="btn-ghost" id="backBtn">← Back</button>
+      <button class="btn-primary" id="nextBtn" disabled>Next layer →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="earths-hero">
+      <div>
+        <div class="earths-num" id="earthsNum">1.0</div>
+        <div class="earths-label">Earths, if everyone lived like you</div>
+      </div>
+      <div class="earths-copy" id="earthsCopy"></div>
+    </div>
+
+    <div class="planets-row" id="planetsRow"></div>
+
+    <div class="overshoot-card">
+      <div class="section-title">Your Earth Overshoot Day</div>
+      <p class="section-sub"><strong>Earth Overshoot Day</strong> is the date each year humanity runs out of the resources and services Earth can regenerate in twelve months — everything used after that date is borrowed from the future. It's calculated by comparing how much nature people demand to how much the planet can actually regrow that year. Your personal overshoot day estimates when your own habits would "use up" a year's worth of resources if repeated all year.</p>
+      <div class="timeline">
+        <div class="timeline-track"></div>
+        <div id="timelinePins"></div>
+      </div>
+      <div class="timeline-months">
+        <span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span><span>Dec</span>
+      </div>
+    </div>
+
+    <div class="section-title">Your six layers</div>
+    <p class="section-sub">The percentage next to each layer is how much it counts toward your overall score — Energy &amp; Home and Transportation count the most because they make up the largest share of a real ecological footprint; Water counts the least.</p>
+    <div class="layer-bars" id="layerBars"></div>
+
+    <div class="section-title">Where to focus</div>
+    <p class="section-sub">Your two highest-impact layers, with one real change each.</p>
+    <div id="tipsHost"></div>
+
+    <div class="export-box">
+      <div class="section-title" style="font-size:16px;">Your summary</div>
+      <p class="section-sub">Copy this for your worksheet, or screenshot the results above.</p>
+      <textarea id="exportText" readonly></textarea>
+      <div class="actions">
+        <button class="btn-secondary" id="restartBtn">Start over</button>
+        <button class="btn-primary" id="printBtn">Print results</button>
+      </div>
+    </div>
+
+    <p class="note">This calculator uses a simplified, weighted points system — it is not the official Ecological Footprint accounting used by scientists and governments. Categories are weighted to roughly reflect real-world ecological footprint composition: energy/housing and transportation typically make up the largest share of a person's footprint (mostly through carbon emissions), food and consumer goods a moderate share, and water a small share since it isn't a primary component of the standard Ecological Footprint metric. Within each layer, the question with the biggest real-world impact (like diet type, air travel, or household size) counts more than the others. Earth Overshoot Day and global/national comparison figures are from the Global Footprint Network's 2026 data; your personal figure is illustrative, calibrated loosely to typical U.S. consumption levels since this tool was built for St. Louis-area students. It's designed to start a conversation about which everyday choices matter most, not to give you an exact number.</p>
+  </div>
+
+</div>
+
+<script>
+const ICONS = {
+  atmosphere: '<path d="M8 15a4 4 0 010-8 5 5 0 019.6-1.5A4.5 4.5 0 0117.5 15H8z" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="18.2" r="0.9" fill="white"/><circle cx="12.5" cy="18.2" r="0.9" fill="white"/><circle cx="16" cy="18.2" r="0.9" fill="white"/>',
+  biosphere: '<path d="M12 3C7 5 4 9 4 14c0 4 3 7 7 7 1 0 2-.2 3-.6-2-1-3-3.4-3-6.4 0-4 2-7.4 5-9-1-1-2.5-1.7-4-2z" fill="white"/>',
+  crust: '<rect x="3.5" y="5" width="17" height="3" rx="1" fill="white"/><rect x="3.5" y="10.5" width="17" height="3" rx="1" fill="white" opacity="0.85"/><rect x="3.5" y="16" width="17" height="3" rx="1" fill="white" opacity="0.7"/>',
+  hydrosphere: '<path d="M12 2.5s7 8.3 7 12.8a7 7 0 11-14 0c0-4.5 7-12.8 7-12.8z" fill="white"/>',
+  mantle: '<path d="M12 2c1 3-2 4-2 7a2 2 0 004 0c0-1-.5-1.5-.5-1.5 2 1 3 3.5 3 5.5a6.5 6.5 0 01-13 0C3.5 8 7 6 8 2c.5 2-1 3-1 5 0 0 3-2 5-5z" fill="white"/>',
+  core: '<path d="M5.5 16l1.3-4a2 2 0 011.9-1.4h6.6a2 2 0 011.9 1.4l1.3 4" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="3.5" y="16" width="17" height="3.6" rx="1.2" fill="white"/><circle cx="7.5" cy="21" r="1.3" fill="white"/><circle cx="16.5" cy="21" r="1.3" fill="white"/>',
+};
+
+const categories = [
+  {
+    id:'atmosphere', name:'Digital Life', layer:'ATMOSPHERE', color:'var(--atmosphere)', hex:'#4A7C9E',
+    weight:0.07,
+    desc:'Servers, streaming, and screens — an invisible layer that still takes real energy and water to run.',
+    fact:'A single question sent to an AI chatbot can use roughly as much electricity as running an LED bulb for several minutes — multiply that by billions of daily queries worldwide.',
+    questions:[
+      { text:'On a normal day, how much time do you spend on screens for fun (not schoolwork)?', w:0.35,
+        options:['Under 1 hour','1–3 hours','3–5 hours','5+ hours'] },
+      { text:'How often do you stream video, game online, or use a generative AI tool (chatbot, image generator, etc.)?', w:0.40,
+        options:['Rarely','A few times a week','Most days','Every day, or multiple times a day'] },
+      { text:'How often does your family upgrade phones, tablets, or game consoles?', w:0.25,
+        options:['Only when it truly breaks','Every few years','About once a year','Whenever a new one comes out'] },
+    ]
+  },
+  {
+    id:'biosphere', name:'Food', layer:'BIOSPHERE', color:'var(--biosphere)', hex:'#5B8C5A',
+    weight:0.20,
+    desc:'What you eat, and how far it traveled to reach your plate.',
+    fact:'In winter, most fresh produce on Missouri grocery shelves has traveled well over 1,000 miles to get here — St. Louis\u2019s growing season only covers part of the year.',
+    questions:[
+      { text:'Which best describes most of your meals?', w:0.50,
+        options:['Mostly plants, some meat','Balanced mix of meat and plants','Meat at most meals','Mostly fast food or packaged meals'] },
+      { text:'How often do you eat fast food or takeout?', w:0.25,
+        options:['Rarely','About once a week','A few times a week','Almost daily'] },
+      { text:'How much food gets thrown away uneaten in your house?', w:0.25,
+        options:['Almost none','A little','A fair amount','A lot — we over-buy often'] },
+    ]
+  },
+  {
+    id:'crust', name:'Stuff & Waste', layer:'CRUST', color:'var(--crust)', hex:'#7A5C3E',
+    weight:0.15,
+    desc:'The things you buy, use once, and throw away.',
+    fact:'The average person in the U.S. throws away around 80 pounds of clothing and textiles every year — most of it could have been donated, resold, or recycled.',
+    questions:[
+      { text:'How often do you or your family buy new clothes, gadgets, or toys?', w:0.50,
+        options:['Rarely — mostly secondhand or hand-me-downs','A few times a year','Most months','Very often'] },
+      { text:'Do you recycle or reuse things at home?', w:0.25,
+        options:['Almost always','Usually','Sometimes','Rarely'] },
+      { text:'How much packaging (plastic bags, wrappers, single-use containers) does your household use?', w:0.25,
+        options:['Very little','Some','A fair amount','A lot'] },
+    ]
+  },
+  {
+    id:'hydrosphere', name:'Water', layer:'HYDROSPHERE', color:'var(--hydrosphere)', hex:'#1F7A80',
+    weight:0.03,
+    desc:'The water you use without thinking about it.',
+    fact:'St. Louis sits right where the Missouri and Mississippi Rivers meet — but the water from your tap still takes real energy to pump, treat, and heat before it reaches you.',
+    questions:[
+      { text:'About how long are your showers?', w:0.50,
+        options:['Under 5 minutes','5–10 minutes','10–15 minutes','15+ minutes'] },
+      { text:'Do you let the water run while brushing your teeth or waiting for it to warm up?', w:0.25,
+        options:['Never','Sometimes','Often','Always'] },
+      { text:'How often does your household run the dishwasher or washing machine only half-full?', w:0.25,
+        options:['Never — always full loads','Rarely','Sometimes','Often'] },
+    ]
+  },
+  {
+    id:'mantle', name:'Energy & Home', layer:'MANTLE', color:'var(--mantle)', hex:'#C97D2C',
+    weight:0.30,
+    desc:'Your house, your household, and the power that runs it.',
+    fact:'More than half the electricity powering St. Louis-area homes comes from coal-fired power plants — Ameren Missouri\u2019s grid ran about 57% coal in 2025.',
+    questions:[
+      { text:'What type of home do you live in?', w:0.15,
+        options:['Apartment or condo','Duplex or multi-family building','Single-family house','Single-family house with extra structures (guest house, large addition, etc.)'] },
+      { text:'How many people (including you) share your home?', w:0.25,
+        options:['5 or more people','4 people','2–3 people','It\u2019s just me, or me and one other person'] },
+      { text:'Does your family have a second home or vacation property?', w:0.20,
+        options:['No, and we rarely travel to stay in other homes','No, but we sometimes stay with relatives elsewhere','We sometimes have access to a family cabin or vacation home','Yes, my family owns a second home or vacation property'] },
+      { text:'Do you turn off lights and unplug devices when you leave a room?', w:0.15,
+        options:['Always','Usually','Sometimes','Rarely'] },
+      { text:'How does your family use heating/AC?', w:0.15,
+        options:['Only when really needed, set moderately','Used regularly but not extreme','Kept very warm or very cool most of the time','Runs all day regardless of who\u2019s home'] },
+      { text:'Do you know where your home\u2019s electricity mostly comes from?', w:0.10,
+        options:['Yes — mostly renewable (solar, wind, hydro)','Yes — a mix of sources','Yes — mostly fossil fuels','Not sure'] },
+    ]
+  },
+  {
+    id:'core', name:'Transportation', layer:'CORE', color:'var(--core)', hex:'#A63D2F',
+    weight:0.25,
+    desc:'How you and your family move around — the hottest layer of your footprint.',
+    fact:'St. Louis has light rail (MetroLink) and buses, but most neighborhoods were built around cars — so most trips in the region are still made by car rather than transit, biking, or walking.',
+    questions:[
+      { text:'How do you usually get to school?', w:0.25,
+        options:['Walk or bike','Bus or carpool','Dropped off in a car alone','Varies, often solo car rides'] },
+      { text:'How often does your family drive for errands, sports, or activities?', w:0.30,
+        options:['Rarely — we combine trips or walk','A few times a week','Almost daily','Multiple trips every day'] },
+      { text:'How often does your family travel by airplane?', w:0.45,
+        options:['Rarely or never','About once a year','A few times a year','Very often'] },
+    ]
+  },
+];
+
+let current = 0;
+const answers = categories.map(c => new Array(c.questions.length).fill(null));
+
+function buildProgress(){
+  const bar = document.getElementById('progressBar');
+  bar.innerHTML = '';
+  categories.forEach((c,i)=>{
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg' + (i < current ? ' done' : i === current ? ' current' : '');
+    seg.style.setProperty('--seg-color', c.hex);
+    bar.appendChild(seg);
+  });
+}
+
+function renderCard(){
+  const cat = categories[current];
+  document.getElementById('stepLabel').textContent = `Layer ${current+1} of ${categories.length} — ${cat.layer}`;
+  buildProgress();
+  const host = document.getElementById('cardHost');
+  host.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.borderTop = `3px solid ${cat.hex}`;
+
+  const head = document.createElement('div');
+  head.className = 'cat-head';
+  head.innerHTML = `<div class="layer-chip" style="background:${cat.hex}"><svg width="20" height="20" viewBox="0 0 24 24">${ICONS[cat.id]}</svg></div><div class="cat-title">${cat.name}</div>`;
+  card.appendChild(head);
+
+  const desc = document.createElement('p');
+  desc.className = 'cat-desc';
+  desc.textContent = cat.desc;
+  card.appendChild(desc);
+
+  const fact = document.createElement('div');
+  fact.className = 'fact-box';
+  fact.style.setProperty('--fact-bg', cat.hex + '14');
+  fact.innerHTML = `<span class="fact-icon">🌎</span><div><strong>Layer fact:</strong> ${cat.fact}</div>`;
+  card.appendChild(fact);
+
+  cat.questions.forEach((q, qi)=>{
+    const qDiv = document.createElement('div');
+    qDiv.className = 'question';
+    qDiv.innerHTML = `<div class="q-text">${q.text}</div>`;
+    const optsDiv = document.createElement('div');
+    optsDiv.className = 'options';
+    q.options.forEach((optText, oi)=>{
+      const label = document.createElement('label');
+      label.className = 'opt' + (answers[current][qi] === oi ? ' selected' : '');
+      label.innerHTML = `<input type="radio" name="q${current}_${qi}" ${answers[current][qi]===oi?'checked':''}/><span>${optText}</span>`;
+      label.addEventListener('click', ()=>{
+        answers[current][qi] = oi;
+        renderCard();
+      });
+      optsDiv.appendChild(label);
+    });
+    qDiv.appendChild(optsDiv);
+    card.appendChild(qDiv);
+  });
+
+  host.appendChild(card);
+
+  document.getElementById('backBtn').disabled = current === 0;
+  const allAnswered = answers[current].every(a => a !== null);
+  const nextBtn = document.getElementById('nextBtn');
+  nextBtn.disabled = !allAnswered;
+  nextBtn.textContent = current === categories.length - 1 ? 'See your results →' : 'Next layer →';
+
+  updateHeaderFoot();
+}
+
+function categoryScore(ci){
+  const cat = categories[ci];
+  const vals = answers[ci];
+  if (vals.some(v => v === null)) return null;
+  const weighted = cat.questions.reduce((sum, q, qi) => sum + (vals[qi]/3) * q.w, 0);
+  return Math.round(weighted*100);
+}
+
+function overallProgress(){
+  let filled = 0, totalQ = 0;
+  categories.forEach((c,i)=>{
+    totalQ += c.questions.length;
+    filled += answers[i].filter(a=>a!==null).length;
+  });
+  return filled/totalQ;
+}
+
+function updateHeaderFoot(){
+  const pct = overallProgress();
+  const h = 80 * pct;
+  document.getElementById('headerFill0').setAttribute('y', 80-h);
+  document.getElementById('headerFill0').setAttribute('height', h);
+}
+
+document.getElementById('nextBtn').addEventListener('click', ()=>{
+  if (current < categories.length - 1){
+    current++;
+    renderCard();
+    window.scrollTo({top:0, behavior:'smooth'});
+  } else {
+    showResults();
+  }
+});
+document.getElementById('backBtn').addEventListener('click', ()=>{
+  if (current > 0){
+    current--;
+    renderCard();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+});
+
+function tipFor(catId){
+  const tips = {
+    atmosphere: 'Try one screen-free hour a day, and batch AI/chat questions instead of many small ones — each query uses server energy and water for cooling.',
+    biosphere: 'Swap one meat-based meal a week for a plant-based one, and take only what you\u2019ll actually eat.',
+    crust: 'Before buying something new, check if it can be borrowed, thrifted, or repaired instead.',
+    hydrosphere: 'Turn off the tap while brushing your teeth and aim for showers under 5 minutes.',
+    mantle: 'Set thermostats a couple degrees closer to outside temp, and unplug chargers/devices when not in use.',
+    core: 'Combine errands into one trip, and walk or bike for anything under a mile when it\u2019s safe to do so.',
+  };
+  return tips[catId];
+}
+
+function dateFromDayOfYear(day){
+  day = Math.max(1, Math.min(365, Math.round(day)));
+  const d = new Date(2026, 0, day);
+  return d.toLocaleDateString('en-US', {month:'long', day:'numeric'});
+}
+
+function pctFromDayOfYear(day){
+  return Math.max(1.5, Math.min(98.5, ((day-1)/365)*100));
+}
+
+const GLOBAL_DAY = 211;   // Earth Overshoot Day 2026: July 30
+const GLOBAL_EARTHS = 1.73;
+const US_DAY = 73;        // Country Overshoot Day (USA) 2026: March 14
+const US_EARTHS = 5.0;
+
+function showResults(){
+  document.getElementById('quiz').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+
+  const scores = categories.map((c,i)=>({...c, score: categoryScore(i)}));
+  const overall = Math.round(scores.reduce((a,c)=>a+c.score*c.weight,0));
+  const earths = 1.5 + (overall/100)*5.0;
+  const earthsDisplay = earths.toFixed(1);
+  const personalDay = 365/earths;
+
+  document.getElementById('earthsNum').textContent = earthsDisplay;
+  const copyMap = [
+    [0,25,'Your habits land on the light side of your class — a great baseline to build from.'],
+    [25,50,'A solid middle ground. A couple of small swaps could bring this down further.'],
+    [50,75,'Your footprint runs on the heavier side — a few consistent layers to work on.'],
+    [75,101,'Several layers are running high. Pick one change from each of your top two layers below.'],
+  ];
+  const match = copyMap.find(([lo,hi])=> overall>=lo && overall<hi);
+  document.getElementById('earthsCopy').innerHTML = `<div style="font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:15px; margin-bottom:6px;">Overall score: ${overall}/100</div>${match[2]}`;
+
+  // planet icons
+  const planetsHost = document.getElementById('planetsRow');
+  planetsHost.innerHTML = '';
+  const fullPlanets = Math.floor(earths);
+  const remainder = earths - fullPlanets;
+  for (let i=0; i<fullPlanets; i++){
+    const p = document.createElement('div');
+    p.className = 'planet';
+    planetsHost.appendChild(p);
+  }
+  if (remainder > 0.03){
+    const p = document.createElement('div');
+    p.className = 'planet partial';
+    p.style.setProperty('--fill', Math.round(remainder*100)+'%');
+    planetsHost.appendChild(p);
+  }
+  const cap = document.createElement('div');
+  cap.className = 'planets-caption';
+  cap.textContent = `≈ ${earthsDisplay} Earths needed if everyone lived like you`;
+  planetsHost.appendChild(cap);
+
+  // overshoot timeline — auto-stagger pins whose dates would overlap
+  const rawPins = [
+    { day: GLOBAL_DAY, label:'WORLD AVG.', earthsVal: GLOBAL_EARTHS.toFixed(2), color:'var(--biosphere)' },
+    { day: US_DAY, label:'U.S. AVG.', earthsVal: US_EARTHS.toFixed(1), color:'var(--mantle)' },
+    { day: personalDay, label:'YOU', earthsVal: earthsDisplay, color:'var(--core)' },
+  ].map(p => ({...p, pct: pctFromDayOfYear(p.day)}))
+   .sort((a,b) => a.pct - b.pct);
+
+  const THRESH = 13; // % distance below which pins are considered overlapping
+  let lastTier0 = null, lastTier1 = null;
+  rawPins.forEach(p=>{
+    if (lastTier0 === null || p.pct - lastTier0 >= THRESH){ p.tier = 0; lastTier0 = p.pct; }
+    else if (lastTier1 === null || p.pct - lastTier1 >= THRESH){ p.tier = 1; lastTier1 = p.pct; }
+    else { p.tier = 1; lastTier1 = p.pct; }
+  });
+
+  const DOT_TOP = 79, LABEL_GAP = 6, LABEL_H = 14, TIER_EXTRA = 24, DATE_GAP = 6, DATE_H = 30, DATE_TIER_EXTRA = 22;
+  const host = document.getElementById('timelinePins');
+  host.innerHTML = '';
+  const mk = (cls, left, top, color, html, extraStyle='')=>{
+    const el = document.createElement('div');
+    el.className = 't-el ' + cls;
+    el.style.cssText = `left:${left}%; top:${top}px; ${color?`--pin-color:${color};`:''} ${extraStyle}`;
+    if (html !== undefined) el.innerHTML = html;
+    host.appendChild(el);
+  };
+  rawPins.forEach(p=>{
+    const labelTop = DOT_TOP - LABEL_GAP - LABEL_H - (p.tier===1 ? TIER_EXTRA : 0);
+    const dateTop = DOT_TOP + 14 + DATE_GAP + (p.tier===1 ? DATE_TIER_EXTRA : 0);
+    mk('t-label', p.pct, labelTop, p.color, p.label);
+    mk('t-dot', p.pct, DOT_TOP, p.color);
+    mk('t-date', p.pct, dateTop, p.color, `${dateFromDayOfYear(p.day)}<br>${p.earthsVal} Earths`);
+    if (p.tier === 1){
+      mk('t-line', p.pct, labelTop+LABEL_H, p.color, undefined, `height:${DOT_TOP-(labelTop+LABEL_H)}px;`);
+      mk('t-line', p.pct, DOT_TOP+14, p.color, undefined, `height:${dateTop-(DOT_TOP+14)}px;`);
+    }
+  });
+
+  // bars
+  const barsHost = document.getElementById('layerBars');
+  barsHost.innerHTML = '';
+  scores.forEach(c=>{
+    const row = document.createElement('div');
+    row.className = 'layer-row';
+    row.innerHTML = `
+      <div class="layer-name"><span class="dot" style="background:${c.hex}"></span>${c.name} <span style="opacity:0.5; font-weight:400;">(${Math.round(c.weight*100)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:0%; background:${c.hex}"></div></div>
+      <div class="bar-pct">${c.score}</div>
+    `;
+    barsHost.appendChild(row);
+    requestAnimationFrame(()=>{ row.querySelector('.bar-fill').style.width = c.score + '%'; });
+  });
+
+  // tips
+  const sorted = [...scores].sort((a,b)=>b.score-a.score);
+  const top2 = sorted.slice(0,2);
+  const tipsHost = document.getElementById('tipsHost');
+  tipsHost.innerHTML = '';
+  top2.forEach(c=>{
+    const tip = document.createElement('div');
+    tip.className = 'tip';
+    tip.innerHTML = `<span class="dot" style="background:${c.hex}"></span><div><strong>${c.name} (${c.score}/100):</strong> ${tipFor(c.id)}</div>`;
+    tipsHost.appendChild(tip);
+  });
+
+  // export
+  const lines = [
+    `FOOTPRINT LAYERS — RESULTS`,
+    `Overall score: ${overall}/100  |  ${earthsDisplay} Earths equivalent`,
+    `Personal Overshoot Day: ${dateFromDayOfYear(personalDay)}`,
+    `(For comparison — World avg: ${dateFromDayOfYear(GLOBAL_DAY)} / U.S. avg: ${dateFromDayOfYear(US_DAY)})`,
+    ``,
+    ...scores.map(c=>`${c.name}: ${c.score}/100`),
+    ``,
+    `Focus areas: ${top2.map(c=>c.name).join(', ')}`,
+  ];
+  document.getElementById('exportText').value = lines.join('\n');
+
+  document.getElementById('headerFill0').setAttribute('y', 0);
+  document.getElementById('headerFill0').setAttribute('height', 80);
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.getElementById('restartBtn').addEventListener('click', ()=>{
+  current = 0;
+  answers.forEach(a => a.fill(null));
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  renderCard();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+renderCard();
+</script>
+</body>
+</html>
