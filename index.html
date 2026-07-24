@@ -59,7 +59,7 @@
   }
 
   .gauge-row{display:flex; align-items:center; gap:22px; margin:10px 0 8px;}
-  .foot-svg{flex-shrink:0; filter:drop-shadow(0 6px 14px rgba(20,33,61,0.15));}
+  .foot-svg{flex-shrink:0; filter:drop-shadow(0 6px 14px rgba(20,33,61,0.15)); animation:chipFloat 3.2s ease-in-out infinite;}
   .contour{
     flex:1; height:2px; background:
       repeating-linear-gradient(90deg, var(--navy) 0 6px, transparent 6px 12px);
@@ -80,7 +80,7 @@
   }
   .cat-head{display:flex; align-items:center; gap:12px; margin-bottom:6px;}
   .layer-chip{
-    width:38px; height:38px; border-radius:10px; flex-shrink:0;
+    width:44px; height:44px; border-radius:12px; flex-shrink:0;
     display:flex; align-items:center; justify-content:center; color:#fff;
   }
   .cat-title{font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:21px; color:var(--navy);}
@@ -167,6 +167,77 @@
 
   .note{font-size:12px; color:#5a6a86; line-height:1.6; margin-top:34px; padding-top:18px; border-top:1px solid var(--line);}
 
+  /* ===== Motion & decoration ===== */
+  @keyframes cardIn{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);}}
+  @keyframes popIn{0%{transform:scale(0.3); opacity:0;}60%{transform:scale(1.15); opacity:1;}100%{transform:scale(1); opacity:1;}}
+  @keyframes planetPop{0%{transform:scale(0); opacity:0;}70%{transform:scale(1.15); opacity:1;}100%{transform:scale(1); opacity:1;}}
+  @keyframes pinDrop{0%{transform:translate(-50%,-14px); opacity:0;}60%{transform:translate(-50%,4px); opacity:1;}100%{transform:translate(-50%,0); opacity:1;}}
+  @keyframes confettiFall{0%{transform:translateY(0) rotate(0deg); opacity:1;}100%{transform:translateY(220px) rotate(540deg); opacity:0;}}
+  @keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+  @keyframes slowSpin{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+  @keyframes chipFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  @keyframes chipSway{0%,100%{transform:rotate(-7deg);}50%{transform:rotate(7deg);}}
+  @keyframes chipBob{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-3px) scale(1.05);}}
+  @keyframes chipFlicker{0%,100%{transform:scale(1) rotate(0deg); opacity:1;}45%{transform:scale(0.93) rotate(-2deg); opacity:0.88;}55%{transform:scale(1.06) rotate(2deg); opacity:1;}}
+  @keyframes chipBump{0%,20%,50%,80%,100%{transform:translateY(0);}10%,40%{transform:translateY(-3px);}}
+  @keyframes twinkleOp{0%,100%{opacity:0.15;}50%{opacity:1;}}
+  @keyframes sunPulse{0%,100%{opacity:0.5; transform:scale(1);}50%{opacity:0.85; transform:scale(1.15);}}
+  @keyframes cloudDrift1{0%,100%{transform:translate(0,0);}50%{transform:translate(50px,-6px);}}
+  @keyframes cloudDrift2{0%,100%{transform:translate(0,0);}50%{transform:translate(-40px,5px);}}
+  @keyframes cloudDrift3{0%,100%{transform:translate(0,0);}50%{transform:translate(30px,4px);}}
+  @keyframes birdFly1{0%{transform:translate(-30px,0);}100%{transform:translate(820px,-14px);}}
+  @keyframes birdFly2{0%{transform:translate(-30px,0);}100%{transform:translate(820px,10px);}}
+
+  .card{animation:cardIn 0.4s ease;}
+  .earths-hero{animation:cardIn 0.5s ease;}
+  .overshoot-card{animation:cardIn 0.55s ease;}
+
+  .layer-chip{animation-duration:2.6s; animation-timing-function:ease-in-out; animation-iteration-count:infinite; box-shadow:0 4px 10px rgba(20,33,61,0.22);}
+  .chip-atmosphere{animation-name:chipFloat;}
+  .chip-biosphere{animation-name:chipSway;}
+  .chip-crust{animation-name:chipBob;}
+  .chip-hydrosphere{animation-name:chipFloat; animation-duration:3.4s;}
+  .chip-mantle{animation-name:chipFlicker; animation-duration:1.9s;}
+  .chip-core{animation-name:chipBump; animation-duration:1.6s;}
+
+  .check-badge{
+    margin-left:auto; width:18px; height:18px; border-radius:50%; background:var(--navy); color:#fff;
+    font-size:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;
+    opacity:0; transform:scale(0.4);
+  }
+  .opt.selected .check-badge{opacity:1; transform:scale(1); animation:popIn 0.3s cubic-bezier(.34,1.56,.64,1);}
+
+  .progress-seg.current{
+    background:linear-gradient(90deg, rgba(20,33,61,0.5) 25%, rgba(20,33,61,0.85) 50%, rgba(20,33,61,0.5) 75%);
+    background-size:220% 100%; animation:shimmer 1.6s linear infinite; opacity:1;
+  }
+
+  button.btn-primary:not(:disabled):hover{transform:translateY(-2px); box-shadow:0 8px 16px rgba(20,33,61,0.22);}
+  button.btn-secondary:hover{transform:translateY(-2px);}
+
+  .fact-icon{display:inline-block; animation:slowSpin 7s linear infinite;}
+
+  .planet{animation:planetPop 0.45s cubic-bezier(.34,1.56,.64,1) both;}
+
+  .t-dot{animation:pinDrop 0.5s cubic-bezier(.34,1.56,.64,1) both;}
+
+  .confetti{position:relative; height:0; overflow:visible; pointer-events:none;}
+  .confetti-piece{position:absolute; top:-6px; width:8px; height:14px; border-radius:2px; animation:confettiFall 1.6s ease-in forwards;}
+
+  .hero-scene{margin:16px 0 24px; border-radius:16px; overflow:hidden; box-shadow:0 10px 26px rgba(20,33,61,0.2);}
+  .hero-svg{display:block; width:100%; height:auto;}
+  .twinkle{animation:twinkleOp 2.4s ease-in-out infinite;}
+  .sun-glow{transform-origin:center; animation:sunPulse 3.2s ease-in-out infinite;}
+  .cloud1{animation:cloudDrift1 20s ease-in-out infinite;}
+  .cloud2{animation:cloudDrift2 26s ease-in-out infinite;}
+  .cloud3{animation:cloudDrift3 17s ease-in-out infinite;}
+  .bird1{animation:birdFly1 9s linear infinite;}
+  .bird2{animation:birdFly2 13s linear infinite; animation-delay:3s;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
   @media (max-width:520px){
     .gauge-row{gap:14px;}
     .earths-hero{flex-direction:column; align-items:flex-start; gap:14px;}
@@ -183,6 +254,34 @@
   <h1>Footprint, Layer by Layer</h1>
   <p class="sub">Every choice you make — from how you get to school to how much you scroll — leaves a mark. This tool measures six layers of your everyday impact, from the atmosphere down to the core.</p>
   <div class="locality">📍 Built for students in the St. Louis, MO area</div>
+
+  <div class="hero-scene">
+    <svg class="hero-svg" viewBox="0 0 760 120" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1B3A5C"/>
+          <stop offset="55%" stop-color="#4A7C9E"/>
+          <stop offset="100%" stop-color="#9FC6DE"/>
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="760" height="120" fill="url(#skyGrad)"/>
+      <circle class="twinkle" cx="40" cy="18" r="1.4" fill="#fff" style="animation-delay:0s"/>
+      <circle class="twinkle" cx="72" cy="30" r="1" fill="#fff" style="animation-delay:0.6s"/>
+      <circle class="twinkle" cx="104" cy="14" r="1.3" fill="#fff" style="animation-delay:1.2s"/>
+      <circle class="twinkle" cx="132" cy="27" r="1" fill="#fff" style="animation-delay:0.3s"/>
+      <circle class="twinkle" cx="24" cy="46" r="1" fill="#fff" style="animation-delay:1.7s"/>
+      <circle class="twinkle" cx="150" cy="8" r="1" fill="#fff" style="animation-delay:0.9s"/>
+      <circle class="sun-glow" cx="668" cy="32" r="20" fill="#F2C14E"/>
+      <circle cx="668" cy="32" r="13" fill="#FBE08C"/>
+      <g class="cloud1"><ellipse cx="130" cy="34" rx="22" ry="12" fill="#fff" opacity="0.9"/><ellipse cx="150" cy="30" rx="16" ry="10" fill="#fff" opacity="0.9"/><ellipse cx="112" cy="38" rx="14" ry="8" fill="#fff" opacity="0.9"/></g>
+      <g class="cloud2"><ellipse cx="420" cy="24" rx="26" ry="13" fill="#fff" opacity="0.85"/><ellipse cx="444" cy="20" rx="18" ry="10" fill="#fff" opacity="0.85"/><ellipse cx="398" cy="28" rx="15" ry="9" fill="#fff" opacity="0.85"/></g>
+      <g class="cloud3"><ellipse cx="560" cy="60" rx="18" ry="10" fill="#fff" opacity="0.75"/><ellipse cx="578" cy="56" rx="13" ry="8" fill="#fff" opacity="0.75"/></g>
+      <path class="bird1" d="M0 60 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#14213D" stroke-width="1.8" stroke-linecap="round"/>
+      <path class="bird2" d="M0 80 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#14213D" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+      <rect x="0" y="102" width="760" height="18" fill="#5B8C5A" opacity="0.4"/>
+      <rect x="0" y="112" width="760" height="8" fill="#7A5C3E" opacity="0.4"/>
+    </svg>
+  </div>
 
   <div class="gauge-row">
     <svg class="foot-svg" id="headerFoot" width="54" height="80" viewBox="0 0 54 80" xmlns="http://www.w3.org/2000/svg">
@@ -206,6 +305,7 @@
 
   <!-- RESULTS -->
   <div id="results">
+    <div class="confetti" id="confettiHost"></div>
     <div class="earths-hero">
       <div>
         <div class="earths-num" id="earthsNum">1.0</div>
@@ -380,7 +480,7 @@ function renderCard(){
 
   const head = document.createElement('div');
   head.className = 'cat-head';
-  head.innerHTML = `<div class="layer-chip" style="background:${cat.hex}"><svg width="20" height="20" viewBox="0 0 24 24">${ICONS[cat.id]}</svg></div><div class="cat-title">${cat.name}</div>`;
+  head.innerHTML = `<div class="layer-chip chip-${cat.id}" style="background:radial-gradient(circle at 32% 28%, rgba(255,255,255,0.4), ${cat.hex} 68%)"><svg width="22" height="22" viewBox="0 0 24 24">${ICONS[cat.id]}</svg></div><div class="cat-title">${cat.name}</div>`;
   card.appendChild(head);
 
   const desc = document.createElement('p');
@@ -403,7 +503,7 @@ function renderCard(){
     q.options.forEach((optText, oi)=>{
       const label = document.createElement('label');
       label.className = 'opt' + (answers[current][qi] === oi ? ' selected' : '');
-      label.innerHTML = `<input type="radio" name="q${current}_${qi}" ${answers[current][qi]===oi?'checked':''}/><span>${optText}</span>`;
+      label.innerHTML = `<input type="radio" name="q${current}_${qi}" ${answers[current][qi]===oi?'checked':''}/><span>${optText}</span><span class="check-badge">✓</span>`;
       label.addEventListener('click', ()=>{
         answers[current][qi] = oi;
         renderCard();
@@ -498,6 +598,21 @@ function showResults(){
   const results = document.getElementById('results');
   results.style.display = 'block';
 
+  // confetti burst
+  const confettiColors = ['#4A7C9E','#5B8C5A','#1F7A80','#C97D2C','#7A5C3E','#A63D2F'];
+  const confettiHost = document.getElementById('confettiHost');
+  confettiHost.innerHTML = '';
+  for (let i=0; i<22; i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = (Math.random()*100)+'%';
+    piece.style.background = confettiColors[i % confettiColors.length];
+    piece.style.animationDelay = (Math.random()*0.35)+'s';
+    piece.style.animationDuration = (1.3+Math.random()*0.8)+'s';
+    piece.style.transform = `rotate(${Math.round(Math.random()*360)}deg)`;
+    confettiHost.appendChild(piece);
+  }
+
   const scores = categories.map((c,i)=>({...c, score: categoryScore(i)}));
   const overall = Math.round(scores.reduce((a,c)=>a+c.score*c.weight,0));
   const earths = 1.5 + (overall/100)*5.0;
@@ -522,12 +637,14 @@ function showResults(){
   for (let i=0; i<fullPlanets; i++){
     const p = document.createElement('div');
     p.className = 'planet';
+    p.style.animationDelay = (i*0.12)+'s';
     planetsHost.appendChild(p);
   }
   if (remainder > 0.03){
     const p = document.createElement('div');
     p.className = 'planet partial';
     p.style.setProperty('--fill', Math.round(remainder*100)+'%');
+    p.style.animationDelay = (fullPlanets*0.12)+'s';
     planetsHost.appendChild(p);
   }
   const cap = document.createElement('div');
@@ -561,11 +678,11 @@ function showResults(){
     if (html !== undefined) el.innerHTML = html;
     host.appendChild(el);
   };
-  rawPins.forEach(p=>{
+  rawPins.forEach((p, idx)=>{
     const labelTop = DOT_TOP - LABEL_GAP - LABEL_H - (p.tier===1 ? TIER_EXTRA : 0);
     const dateTop = DOT_TOP + 14 + DATE_GAP + (p.tier===1 ? DATE_TIER_EXTRA : 0);
     mk('t-label', p.pct, labelTop, p.color, p.label);
-    mk('t-dot', p.pct, DOT_TOP, p.color);
+    mk('t-dot', p.pct, DOT_TOP, p.color, undefined, `animation-delay:${idx*0.15}s;`);
     mk('t-date', p.pct, dateTop, p.color, `${dateFromDayOfYear(p.day)}<br>${p.earthsVal} Earths`);
     if (p.tier === 1){
       mk('t-line', p.pct, labelTop+LABEL_H, p.color, undefined, `height:${DOT_TOP-(labelTop+LABEL_H)}px;`);
