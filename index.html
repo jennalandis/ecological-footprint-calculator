@@ -382,11 +382,13 @@ const categories = [
     desc:'What you eat, and how far it traveled to reach your plate.',
     fact:'In winter, most fresh produce on Missouri grocery shelves has traveled well over 1,000 miles to get here — St. Louis\u2019s growing season only covers part of the year.',
     questions:[
-      { text:'Which best describes most of your meals?', w:0.50,
+      { text:'Which best describes most of your meals?', w:0.35,
         options:['Mostly plants, some meat','Balanced mix of meat and plants','Meat at most meals','Mostly fast food or packaged meals'] },
-      { text:'How often do you eat fast food or takeout?', w:0.25,
+      { text:'How much of your family\u2019s food is grown at home or bought from local farmers (like at a farmers market or farm stand)?', w:0.25,
+        options:['A lot — we grow some ourselves or buy mostly local','Some — we do this sometimes','A little — rarely','None — everything comes from the grocery store'] },
+      { text:'How often do you eat fast food or takeout?', w:0.20,
         options:['Rarely','About once a week','A few times a week','Almost daily'] },
-      { text:'How much food gets thrown away uneaten in your house?', w:0.25,
+      { text:'How much food gets thrown away uneaten in your house?', w:0.20,
         options:['Almost none','A little','A fair amount','A lot — we over-buy often'] },
     ]
   },
@@ -424,15 +426,17 @@ const categories = [
     desc:'Your house, your household, and the power that runs it.',
     fact:'More than half the electricity powering St. Louis-area homes comes from coal-fired power plants — Ameren Missouri\u2019s grid ran about 57% coal in 2025.',
     questions:[
-      { text:'What type of home do you live in?', w:0.15,
+      { text:'What type of home do you live in?', w:0.13,
         options:['Apartment or condo','Duplex or multi-family building','Single-family house','Single-family house with extra structures (guest house, large addition, etc.)'] },
-      { text:'How many people (including you) share your home?', w:0.25,
+      { text:'About how big is your home?', w:0.12,
+        options:['Small (1–2 bedrooms)','Medium (3 bedrooms)','Large (4 bedrooms)','Very large (5+ bedrooms)'] },
+      { text:'How many people (including you) share your home?', w:0.20,
         options:['5 or more people','4 people','2–3 people','It\u2019s just me, or me and one other person'] },
-      { text:'Does your family have a second home or vacation property?', w:0.20,
-        options:['No, and we rarely travel to stay in other homes','No, but we sometimes stay with relatives elsewhere','We sometimes have access to a family cabin or vacation home','Yes, my family owns a second home or vacation property'] },
-      { text:'Do you turn off lights and unplug devices when you leave a room?', w:0.15,
+      { text:'Does your family have a second home or vacation property?', w:0.18,
+        options:['No, we only own the house we live in','We travel and stay in hotels or Airbnbs','We have a vacation home that is shared with extended family (grandma, cousins, etc.)','Yes, my family owns a second home or vacation home'] },
+      { text:'Do you turn off lights and unplug devices when you leave a room?', w:0.13,
         options:['Always','Usually','Sometimes','Rarely'] },
-      { text:'How does your family use heating/AC?', w:0.15,
+      { text:'How does your family use heating/AC?', w:0.14,
         options:['Only when really needed, set moderately','Used regularly but not extreme','Kept very warm or very cool most of the time','Runs all day regardless of who\u2019s home'] },
       { text:'Do you know where your home\u2019s electricity mostly comes from?', w:0.10,
         options:['Yes — mostly renewable (solar, wind, hydro)','Yes — a mix of sources','Yes — mostly fossil fuels','Not sure'] },
@@ -444,11 +448,13 @@ const categories = [
     desc:'How you and your family move around — the hottest layer of your footprint.',
     fact:'St. Louis has light rail (MetroLink) and buses, but most neighborhoods were built around cars — so most trips in the region are still made by car rather than transit, biking, or walking.',
     questions:[
-      { text:'How do you usually get to school?', w:0.25,
-        options:['Walk or bike','Bus or carpool','Dropped off in a car alone','Varies, often solo car rides'] },
-      { text:'How often does your family drive for errands, sports, or activities?', w:0.30,
+      { text:'How do you usually get to school?', w:0.20,
+        options:['Walk or bike','Take the bus','Carpool or ride with friends','My parents drop me off by myself in their car'] },
+      { text:'What kind of vehicle does your family mainly drive?', w:0.25,
+        options:['Electric vehicle (EV)','Hybrid car','Regular gas-powered car','SUV, truck, or diesel vehicle'] },
+      { text:'How often does your family drive for errands, sports, or activities?', w:0.20,
         options:['Rarely — we combine trips or walk','A few times a week','Almost daily','Multiple trips every day'] },
-      { text:'How often does your family travel by airplane?', w:0.45,
+      { text:'How often does your family travel by airplane?', w:0.35,
         options:['Rarely or never','About once a year','A few times a year','Very often'] },
     ]
   },
@@ -506,7 +512,12 @@ function renderCard(){
       label.innerHTML = `<input type="radio" name="q${current}_${qi}" ${answers[current][qi]===oi?'checked':''}/><span>${optText}</span><span class="check-badge">✓</span>`;
       label.addEventListener('click', ()=>{
         answers[current][qi] = oi;
-        renderCard();
+        optsDiv.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+        label.classList.add('selected');
+        const allAnswered = answers[current].every(a => a !== null);
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.disabled = !allAnswered;
+        updateHeaderFoot();
       });
       optsDiv.appendChild(label);
     });
